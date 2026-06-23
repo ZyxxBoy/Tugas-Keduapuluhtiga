@@ -91,6 +91,17 @@ class ProductController extends Controller
     {
         $product = Product::with('category')->where('slug', $slug)->firstOrFail();
         $related_products = Product::where('product_category_id', $product->product_category_id)->where('slug', '!=', $slug)->take(4)->get();
+
+        //click tracking using session to prevent multiple click from same user in short period of time
+        $sessionKey = 'product_click_' . $product->id;
+        if (!session()->has($sessionKey)) {
+            $product->update([
+                'click' => $product->click + 1,
+            ]);
+            session()->put($sessionKey, true);
+        }
+        
+
         return view('dashboard.produk.show', compact('product', 'related_products'));
     }
 

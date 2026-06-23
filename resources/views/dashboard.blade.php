@@ -153,7 +153,11 @@
                                 drawBorder: false,
                             },
                             ticks: {
-                                display: false // Hide x-axis text
+                                display: true,
+                                color: '#9ca3af',
+                                font: {
+                                    size: 10
+                                }
                             }
                         },
                         y: {
@@ -170,10 +174,8 @@
                                 color: '#f3f4f6',
                                 drawBorder: false,
                             },
-                            min: 0,
-                            max: 15,
+                            beginAtZero: true,
                             ticks: {
-                                stepSize: 1,
                                 color: '#9ca3af'
                             }
                         },
@@ -191,10 +193,8 @@
                                 drawOnChartArea: false,
                                 drawBorder: false,
                             },
-                            min: 100000,
-                            max: 1000000,
+                            beginAtZero: true,
                             ticks: {
-                                stepSize: 100000,
                                 color: '#9ca3af',
                                 callback: function(value) {
                                     return 'Rp ' + value.toLocaleString('id-ID');
@@ -206,27 +206,6 @@
             };
 
             const myChart = new Chart(ctx, config);
-
-            // Animate Chart (Bergerak-gerak)
-            setInterval(() => {
-                const datasets = myChart.data.datasets;
-                
-                // Add new random data point
-                const newOrder = Math.floor(Math.random() * 10) + 1; // Random between 1-10
-                const newRevenue = Math.floor(Math.random() * 600000) + 200000; // Random between 200k-800k
-                
-                datasets[0].data.push(newOrder);
-                datasets[1].data.push(newRevenue);
-                myChart.data.labels.push(''); // Add empty label
-                
-                // Remove oldest data point to keep it moving
-                datasets[0].data.shift();
-                datasets[1].data.shift();
-                myChart.data.labels.shift();
-                
-                // Update chart
-                myChart.update();
-            }, 2000); // Bergerak tiap 2 detik
         });
     </script>
 </x-app-layout>

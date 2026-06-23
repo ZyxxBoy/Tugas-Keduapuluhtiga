@@ -64,11 +64,68 @@
                     </div>
 
                     <!-- Actions -->
-                    <div class="mt-10 flex sm:flex-col1">
-                        <a href="{{ route('cart') }}" class="max-w-xs flex-1 bg-indigo-600 border border-transparent rounded-md py-3 px-8 flex items-center justify-center text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-indigo-500 sm:w-full transition">
-                            Tambah ke Keranjang
-                        </a>
-                    </div>
+                    <form action="{{ route('cart.add') }}" method="POST" class="mt-8">
+                        @csrf
+                        <input type="hidden" name="product_id" value="{{ $product->id }}">
+                        
+                        <!-- Quantity Selector -->
+                        <div class="flex items-center gap-4 mb-6">
+                            <span class="text-sm font-medium text-gray-700">Jumlah:</span>
+                            <div class="flex items-center border border-gray-300 rounded-md bg-white">
+                                <button type="button" onclick="decrementQty()" class="px-3 py-1.5 text-gray-500 hover:text-indigo-600 hover:bg-gray-50 transition font-bold select-none">-</button>
+                                <input type="number" id="qty-input" name="quantity" value="1" min="1" max="{{ $product->stock }}" class="w-16 text-center border-none focus:outline-none focus:ring-0 text-sm font-semibold text-gray-800" readonly>
+                                <button type="button" onclick="incrementQty()" class="px-3 py-1.5 text-gray-500 hover:text-indigo-600 hover:bg-gray-50 transition font-bold select-none">+</button>
+                            </div>
+                            <span class="text-xs text-gray-500">Stok tersedia: <span class="font-semibold text-gray-700">{{ $product->stock }}</span></span>
+                        </div>
+
+                        <!-- Actions Buttons -->
+                        <div class="flex gap-4">
+                            @if($product->stock > 0)
+                                <button type="submit" class="flex-1 bg-indigo-50 border border-indigo-600 rounded-md py-3 px-6 flex items-center justify-center text-base font-medium text-indigo-700 hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition">
+                                    Tambah ke Keranjang
+                                </button>
+                                <button type="submit" name="buy_now" value="1" class="flex-1 bg-indigo-600 border border-transparent rounded-md py-3 px-6 flex items-center justify-center text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition">
+                                    Beli Langsung
+                                </button>
+                            @else
+                                <button type="button" disabled class="flex-1 bg-gray-200 border border-transparent rounded-md py-3 px-6 flex items-center justify-center text-base font-medium text-gray-400 cursor-not-allowed">
+                                    Stok Habis
+                                </button>
+                            @endif
+                        </div>
+                    </form>
+
+                    <script>
+                        function decrementQty() {
+                            const input = document.getElementById('qty-input');
+                            let current = parseInt(input.value) || 1;
+                            if (current > 1) {
+                                input.value = current - 1;
+                            }
+                        }
+                        function incrementQty() {
+                            const input = document.getElementById('qty-input');
+                            let current = parseInt(input.value) || 1;
+                            const max = parseInt(input.getAttribute('max')) || 999;
+                            if (current < max) {
+                                input.value = current + 1;
+                            }
+                        }
+                    </script>
+
+                    @if(session('success') || session('error'))
+                        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+                        <script>
+                            Swal.fire({
+                                icon: '{{ session('success') ? 'success' : 'error' }}',
+                                title: '{{ session('success') ? 'Berhasil' : 'Gagal' }}',
+                                text: '{{ session('success') ?? session('error') }}',
+                                timer: 3000,
+                                showConfirmButton: false
+                            });
+                        </script>
+                    @endif
                 </div>
             </div>
             

@@ -21,7 +21,7 @@ class OrderController
      */
     public function create()
     {
-        //
+        return view('order.checkout');
     }
 
     /**

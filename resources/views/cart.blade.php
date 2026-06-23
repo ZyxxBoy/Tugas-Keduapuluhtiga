@@ -32,91 +32,76 @@
                 <h2 id="cart-heading" class="sr-only">Items in your shopping cart</h2>
 
                 <ul role="list" class="divide-y divide-gray-200 border-b border-t border-gray-200">
-                    
-                    <!-- Item 1 -->
-                    <li class="flex py-6 sm:py-10">
-                        <div class="flex-shrink-0">
-                            <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Smartwatch" class="h-24 w-24 rounded-md object-cover object-center sm:h-32 sm:w-32">
-                        </div>
-
-                        <div class="ml-4 flex flex-1 flex-col justify-between sm:ml-6">
-                            <div class="relative pr-9 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:pr-0">
-                                <div>
-                                    <div class="flex justify-between">
-                                        <h3 class="text-sm">
-                                            <a href="#" class="font-medium text-gray-700 hover:text-gray-800">Smartwatch Elite</a>
-                                        </h3>
+                    @forelse($cartItems as $item)
+                        <li class="flex py-6 sm:py-10">
+                            <div class="flex-shrink-0">
+                                @if($item->product->image)
+                                    <img src="{{ Storage::url($item->product->image) }}" alt="{{ $item->product->name }}" class="h-24 w-24 rounded-md object-cover object-center sm:h-32 sm:w-32 border border-gray-100 shadow-sm">
+                                @else
+                                    <div class="h-24 w-24 rounded-md bg-gray-100 flex items-center justify-center text-gray-400 sm:h-32 sm:w-32 border border-gray-100 shadow-sm">
+                                        <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
                                     </div>
-                                    <div class="mt-1 flex text-sm">
-                                        <p class="text-gray-500">Hitam</p>
+                                @endif
+                            </div>
+
+                            <div class="ml-4 flex flex-1 flex-col justify-between sm:ml-6">
+                                <div class="relative pr-9 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:pr-0">
+                                    <div>
+                                        <div class="flex justify-between">
+                                            <h3 class="text-sm">
+                                                <a href="{{ route('produk.showPublic', $item->product->slug) }}" class="font-medium text-gray-700 hover:text-indigo-600 transition">{{ $item->product->name }}</a>
+                                            </h3>
+                                        </div>
+                                        <div class="mt-1 flex text-sm">
+                                            <p class="text-gray-500">{{ $item->product->category->name ?? 'Uncategorized' }}</p>
+                                        </div>
+                                        <p class="mt-1 text-sm font-medium text-gray-900">Rp {{ number_format($item->product->price, 0, ',', '.') }}</p>
                                     </div>
-                                    <p class="mt-1 text-sm font-medium text-gray-900">Rp 1.250.000</p>
-                                </div>
 
-                                <div class="mt-4 sm:mt-0 sm:pr-9">
-                                    <label for="quantity-0" class="sr-only">Quantity, Smartwatch Elite</label>
-                                    <select id="quantity-0" name="quantity-0" class="max-w-full rounded-md border border-gray-300 py-1.5 text-left text-base font-medium leading-5 text-gray-700 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm">
-                                        <option value="1">1</option>
-                                        <option value="2">2</option>
-                                        <option value="3">3</option>
-                                        <option value="4">4</option>
-                                    </select>
+                                    <div class="mt-4 sm:mt-0 sm:pr-9 flex items-center gap-4">
+                                        <label for="quantity-{{ $item->id }}" class="sr-only">Quantity, {{ $item->product->name }}</label>
+                                        
+                                        <!-- Form to update quantity -->
+                                        <form action="{{ route('cart.update', $item->id) }}" method="POST" id="update-form-{{ $item->id }}" class="flex items-center border border-gray-300 rounded-md bg-white">
+                                            @csrf
+                                            <button type="button" onclick="decrementCartQty({{ $item->id }})" class="px-2.5 py-1 text-gray-500 hover:text-indigo-600 hover:bg-gray-50 transition font-bold select-none">-</button>
+                                            <input type="number" id="qty-input-{{ $item->id }}" name="quantity" value="{{ $item->quantity }}" min="1" max="{{ $item->product->stock }}" class="w-10 text-center border-none focus:outline-none focus:ring-0 text-sm font-semibold text-gray-800 p-0" readonly>
+                                            <button type="button" onclick="incrementCartQty({{ $item->id }})" class="px-2.5 py-1 text-gray-500 hover:text-indigo-600 hover:bg-gray-50 transition font-bold select-none">+</button>
+                                        </form>
 
-                                    <div class="absolute right-0 top-0">
-                                        <button type="button" class="-m-2 inline-flex p-2 text-gray-400 hover:text-red-500">
-                                            <span class="sr-only">Hapus</span>
-                                            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                                <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
-                                            </svg>
-                                        </button>
+                                        <div class="absolute right-0 top-0">
+                                            <!-- Form to delete cart item -->
+                                            <form action="{{ route('cart.destroy', $item->id) }}" method="POST" class="inline">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="-m-2 inline-flex p-2 text-gray-400 hover:text-red-500 transition">
+                                                    <span class="sr-only">Hapus</span>
+                                                    <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                                        <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+                                                    </svg>
+                                                </button>
+                                            </form>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    </li>
-
-                    <!-- Item 2 -->
-                    <li class="flex py-6 sm:py-10">
-                        <div class="flex-shrink-0">
-                            <img src="https://images.unsplash.com/photo-1584916201218-f4242ceb4809?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Sepatu Kets" class="h-24 w-24 rounded-md object-cover object-center sm:h-32 sm:w-32">
-                        </div>
-
-                        <div class="ml-4 flex flex-1 flex-col justify-between sm:ml-6">
-                            <div class="relative pr-9 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:pr-0">
-                                <div>
-                                    <div class="flex justify-between">
-                                        <h3 class="text-sm">
-                                            <a href="#" class="font-medium text-gray-700 hover:text-gray-800">Sepatu Sneakers</a>
-                                        </h3>
-                                    </div>
-                                    <div class="mt-1 flex text-sm">
-                                        <p class="text-gray-500">Putih, Ukuran 42</p>
-                                    </div>
-                                    <p class="mt-1 text-sm font-medium text-gray-900">Rp 450.000</p>
-                                </div>
-
-                                <div class="mt-4 sm:mt-0 sm:pr-9">
-                                    <label for="quantity-1" class="sr-only">Quantity, Sepatu Sneakers</label>
-                                    <select id="quantity-1" name="quantity-1" class="max-w-full rounded-md border border-gray-300 py-1.5 text-left text-base font-medium leading-5 text-gray-700 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm">
-                                        <option value="1">1</option>
-                                        <option value="2">2</option>
-                                        <option value="3">3</option>
-                                        <option value="4">4</option>
-                                    </select>
-
-                                    <div class="absolute right-0 top-0">
-                                        <button type="button" class="-m-2 inline-flex p-2 text-gray-400 hover:text-red-500">
-                                            <span class="sr-only">Hapus</span>
-                                            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                                <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
-                                            </svg>
-                                        </button>
-                                    </div>
-                                </div>
+                        </li>
+                    @empty
+                        <li class="py-12 text-center">
+                            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                            </svg>
+                            <h3 class="mt-2 text-sm font-semibold text-gray-900">Keranjang Kosong</h3>
+                            <p class="mt-1 text-sm text-gray-500">Anda belum menambahkan produk apa pun ke keranjang belanja.</p>
+                            <div class="mt-6">
+                                <a href="{{ route('produk') }}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition">
+                                    Mulai Belanja
+                                </a>
                             </div>
-                        </div>
-                    </li>
-
+                        </li>
+                    @endforelse
                 </ul>
             </section>
 
@@ -127,28 +112,28 @@
                 <dl class="mt-6 space-y-4 text-sm text-gray-600">
                     <div class="flex items-center justify-between">
                         <dt>Subtotal</dt>
-                        <dd class="text-gray-900 font-medium">Rp 1.700.000</dd>
+                        <dd class="text-gray-900 font-medium">Rp {{ number_format($subtotal, 0, ',', '.') }}</dd>
                     </div>
                     <div class="flex items-center justify-between border-t border-gray-200 pt-4">
                         <dt class="flex items-center text-sm">
                             <span>Estimasi Ongkir</span>
                         </dt>
-                        <dd class="text-gray-900 font-medium">Rp 50.000</dd>
+                        <dd class="text-gray-900 font-medium">Rp {{ number_format($shipping, 0, ',', '.') }}</dd>
                     </div>
                     <div class="flex items-center justify-between border-t border-gray-200 pt-4">
                         <dt class="flex text-sm">
                             <span>Pajak (PPN 11%)</span>
                         </dt>
-                        <dd class="text-gray-900 font-medium">Rp 187.000</dd>
+                        <dd class="text-gray-900 font-medium">Rp {{ number_format($tax, 0, ',', '.') }}</dd>
                     </div>
                     <div class="flex items-center justify-between border-t border-gray-200 pt-4 text-base font-bold text-gray-900">
                         <dt>Total Bayar</dt>
-                        <dd>Rp 1.937.000</dd>
+                        <dd>Rp {{ number_format($total, 0, ',', '.') }}</dd>
                     </div>
                 </dl>
 
                 <div class="mt-6">
-                    <button type="button" class="w-full rounded-md border border-transparent bg-indigo-600 px-4 py-3 text-base font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-gray-50 transition-colors">
+                    <button type="button" @if($cartItems->isEmpty()) disabled @endif class="w-full rounded-md border border-transparent bg-indigo-600 px-4 py-3 text-base font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-gray-50 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed">
                         Lanjut ke Pembayaran
                     </button>
                 </div>
@@ -159,5 +144,37 @@
     <!-- Footer Component -->
     <x-footer />
 
+    <script>
+        function decrementCartQty(itemId) {
+            const input = document.getElementById('qty-input-' + itemId);
+            let current = parseInt(input.value) || 1;
+            if (current > 1) {
+                input.value = current - 1;
+                document.getElementById('update-form-' + itemId).submit();
+            }
+        }
+        function incrementCartQty(itemId) {
+            const input = document.getElementById('qty-input-' + itemId);
+            let current = parseInt(input.value) || 1;
+            const max = parseInt(input.getAttribute('max')) || 999;
+            if (current < max) {
+                input.value = current + 1;
+                document.getElementById('update-form-' + itemId).submit();
+            }
+        }
+    </script>
+
+    @if(session('success') || session('error'))
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script>
+            Swal.fire({
+                icon: '{{ session('success') ? 'success' : 'error' }}',
+                title: '{{ session('success') ? 'Berhasil' : 'Gagal' }}',
+                text: '{{ session('success') ?? session('error') }}',
+                timer: 3000,
+                showConfirmButton: false
+            });
+        </script>
+    @endif
 </body>
 </html>

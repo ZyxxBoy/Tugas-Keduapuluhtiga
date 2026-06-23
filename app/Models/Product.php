@@ -16,7 +16,8 @@ class Product extends Model
         'image', 
         'price', 
         'stock', 
-        'slug'
+        'slug',
+        'click'
     ];
 
     /**

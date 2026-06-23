@@ -21,6 +21,15 @@ class HomeController extends Controller
             ->take(4)
             ->get();
             
+        //click tracking using session to prevent multiple click from same user in short period of time
+        $sessionKey = 'product_click_' . $product->id;
+        if (!session()->has($sessionKey)) {
+            $product->update([
+                'click' => $product->click + 1,
+            ]);
+            session()->put($sessionKey, true);
+        }
+            
         return view('produk-detail', compact('product', 'related_products'));
     }
 
